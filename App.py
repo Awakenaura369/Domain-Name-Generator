@@ -22,7 +22,6 @@ html, body, [class*="css"] {
     color: #ffffff !important;
 }
 
-/* Background grid */
 .stApp {
     background-color: #080c10 !important;
     background-image:
@@ -31,14 +30,12 @@ html, body, [class*="css"] {
     background-size: 60px 60px !important;
 }
 
-/* Sidebar */
 [data-testid="stSidebar"] {
     background: #0d1117 !important;
     border-right: 1px solid rgba(255,255,255,0.06) !important;
 }
 [data-testid="stSidebar"] * { color: #ffffff !important; }
 
-/* Inputs */
 input, textarea, [data-baseweb="input"] input {
     background: rgba(255,255,255,0.04) !important;
     border: 1px solid rgba(255,255,255,0.1) !important;
@@ -48,7 +45,6 @@ input, textarea, [data-baseweb="input"] input {
 }
 input:focus { border-color: rgba(0,255,136,0.5) !important; box-shadow: 0 0 0 2px rgba(0,255,136,0.1) !important; }
 
-/* Buttons */
 .stButton > button {
     background: linear-gradient(135deg, #00ff88, #00cc70) !important;
     color: #080c10 !important;
@@ -62,40 +58,27 @@ input:focus { border-color: rgba(0,255,136,0.5) !important; box-shadow: 0 0 0 2p
 }
 .stButton > button:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(0,255,136,0.3) !important; }
 
-/* Slider */
 [data-testid="stSlider"] .st-bq { background: #00ff88 !important; }
-
-/* Checkbox */
 [data-testid="stCheckbox"] label { color: #ffffff !important; }
 
-/* Progress bar */
 .stProgress > div > div { background: linear-gradient(90deg, #00ff88, #00ccff) !important; border-radius: 99px !important; }
 .stProgress { background: rgba(255,255,255,0.06) !important; border-radius: 99px !important; }
 
-/* Expander */
 [data-testid="stExpander"] {
     background: rgba(255,255,255,0.02) !important;
     border: 1px solid rgba(255,255,255,0.07) !important;
     border-radius: 10px !important;
 }
 
-/* Divider */
 hr { border-color: rgba(255,255,255,0.06) !important; }
-
-/* Success / Error / Info */
-[data-testid="stAlert"] { border-radius: 10px !important; }
-
-/* Hide Streamlit branding */
 #MainMenu, footer { visibility: hidden; }
 
-/* Domain card */
 .domain-card {
     background: rgba(255,255,255,0.03);
     border: 1px solid rgba(255,255,255,0.07);
     border-radius: 16px;
     padding: 20px 24px;
     margin-bottom: 12px;
-    transition: border-color 0.2s;
 }
 .domain-card:hover { border-color: rgba(0,255,136,0.25); }
 .domain-name {
@@ -125,13 +108,13 @@ hr { border-color: rgba(255,255,255,0.06) !important; }
 """, unsafe_allow_html=True)
 
 
-# ─── Helper Functions ──────────────────────────────────────────────────────────
+# ─── Helper Functions ─────────────────────────────────────────────────────────
 
 def evaluate_domain(name: str):
     score = 0
     tags = []
-
     length = len(name)
+
     if length <= 5:
         score += 5; tags.append(("Ultra Short", "good"))
     elif length <= 7:
@@ -170,12 +153,12 @@ def badge_html(label, kind):
 
 
 def score_bar_html(score):
-    pct = int(score / 10 * 100)
+    pct   = int(score / 10 * 100)
     color = "#00ff88" if score >= 7 else "#ffcc00" if score >= 4 else "#ff4466"
     glow  = f"0 0 8px {color}80"
     return (f'<div class="score-bar-bg">'
-            f'<div style="height:4px;width:{pct}%;background:{color};border-radius:99px;box-shadow:{glow};transition:width 0.8s"></div>'
-            f'</div>')
+            f'<div style="height:4px;width:{pct}%;background:{color};border-radius:99px;'
+            f'box-shadow:{glow}"></div></div>')
 
 
 def domain_card_html(rank, name, score, tags, available):
@@ -184,7 +167,6 @@ def domain_card_html(rank, name, score, tags, available):
     bar         = score_bar_html(score)
     buy_url     = f"https://www.namecheap.com/domains/registration/results/?domain={domain_full}"
 
-    avail_badge = ""
     if available is True:
         avail_badge = '<span style="color:#00ff88;font-size:13px;font-weight:700">✅ Available</span>'
     elif available is False:
@@ -195,8 +177,8 @@ def domain_card_html(rank, name, score, tags, available):
     buy_btn = (f'<a href="{buy_url}" target="_blank" style="'
                'display:inline-block;margin-top:6px;padding:5px 14px;border-radius:8px;'
                'background:rgba(0,255,136,0.1);border:1px solid rgba(0,255,136,0.3);'
-               'color:#00ff88;font-size:12px;font-weight:700;text-decoration:none;'
-               'letter-spacing:0.03em;">Buy →</a>' if available is not False else "")
+               'color:#00ff88;font-size:12px;font-weight:700;text-decoration:none;">'
+               'Buy →</a>') if available is not False else ""
 
     rank_str = f"#{str(rank).zfill(2)}"
 
@@ -237,7 +219,7 @@ Return ONLY the names, one per line, nothing else."""
         "Content-Type": "application/json"
     }
     body = {
-        "model": "mixtral-8x7b-32768",
+        "model": "llama-3.3-70b-versatile",
         "messages": [{"role": "user", "content": prompt}],
         "temperature": 0.85,
         "max_tokens": 600
@@ -274,7 +256,12 @@ with st.sidebar:
     st.markdown("## ⚙️ Settings")
     st.markdown("---")
 
-    groq_key = st.secrets.get("GROQ_API_KEY", "") if hasattr(st, "secrets") else ""
+    groq_key = ""
+    try:
+        groq_key = st.secrets.get("GROQ_API_KEY", "")
+    except:
+        pass
+
     if not groq_key:
         groq_key = st.text_input("🔑 Groq API Key", type="password",
                                   placeholder="gsk_...",
@@ -286,14 +273,14 @@ with st.sidebar:
 
     st.markdown("---")
     st.markdown("### 🎛️ Options")
-    count       = st.slider("Number of suggestions", 5, 20, 12)
-    do_check    = st.checkbox("Check availability (slower)", value=True)
+    count    = st.slider("Number of suggestions", 5, 20, 12)
+    do_check = st.checkbox("Check availability (slower)", value=True)
 
     st.markdown("---")
     st.markdown("""
-    <div style="font-size:12px;color:rgba(255,255,255,0.35);line-height:1.6">
+    <div style="font-size:12px;color:rgba(255,255,255,0.35);line-height:1.8">
     Powered by<br>
-    <b style="color:rgba(255,255,255,0.6)">Groq × Mixtral</b><br>
+    <b style="color:rgba(255,255,255,0.6)">Groq × LLaMA 3.3</b><br>
     <b style="color:rgba(255,255,255,0.6)">python-whois</b><br>
     <b style="color:rgba(255,255,255,0.6)">Streamlit</b>
     </div>
@@ -363,15 +350,16 @@ if go:
 
     st.markdown(f"### 📋 Results — {len(names)} suggestions for **{keyword}**")
 
-    results = []
+    results  = []
     progress = st.progress(0)
     status   = st.empty()
 
     for i, name in enumerate(names):
         domain = f"{name}.com"
-        status.markdown(f"<span style='color:rgba(255,255,255,0.4);font-size:13px'>Checking {domain}…</span>",
-                        unsafe_allow_html=True)
-
+        status.markdown(
+            f"<span style='color:rgba(255,255,255,0.4);font-size:13px'>Checking {domain}…</span>",
+            unsafe_allow_html=True
+        )
         available = None
         if do_check:
             available = check_availability(domain)
@@ -384,15 +372,15 @@ if go:
     status.empty()
     progress.empty()
 
-    # Sort: available first, then by score
+    # Sort: available first → then by score
     results.sort(key=lambda x: (x["available"] is False, -x["score"]))
 
-    # Render cards
     for rank, r in enumerate(results, 1):
-        html = domain_card_html(rank, r["name"], r["score"], r["tags"], r["available"])
-        st.markdown(html, unsafe_allow_html=True)
+        st.markdown(
+            domain_card_html(rank, r["name"], r["score"], r["tags"], r["available"]),
+            unsafe_allow_html=True
+        )
 
-    # Summary
     if do_check:
         avail_count = sum(1 for r in results if r["available"] is True)
         st.markdown("---")
@@ -406,6 +394,6 @@ if go:
 # ─── Footer ───────────────────────────────────────────────────────────────────
 st.markdown("""
 <div style="text-align:center;padding:40px 0 0;color:rgba(255,255,255,0.2);font-size:12px">
-  Built with Streamlit · Groq · python-whois
+  Built with Streamlit · Groq LLaMA 3.3 · python-whois
 </div>
 """, unsafe_allow_html=True)
